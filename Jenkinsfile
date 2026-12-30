@@ -2,27 +2,35 @@ pipeline {
     agent any
 
     stages {
-        stage('Build') {
+        stage('Checkout') {
             steps {
-                echo 'Building My DevOps Website'
+                git branch: 'main',
+                    url: 'https://github.com/HIMA12383/DevOps-Project.git'
             }
         }
 
         stage('Docker Build') {
             steps {
-                sh 'docker build -t my-devops-website:${BUILD_NUMBER} -t my-devops-website:latest .'
+                sh 'docker build -t my-devops-website:latest .'
             }
         }
 
-        stage('Verify Docker Image') {
+        stage('Stop Old Container') {
             steps {
-                sh 'docker images my-devops-website'
+                sh 'docker rm -f my-website || true'
             }
         }
 
-        stage('Success') {
+        stage('Deploy Website') {
             steps {
-                echo 'Docker Image Build Completed Successfully!'
+                sh 'docker run -d --name my-website -p 8080:80 --restart unless-stopped my-devops-website:latest'
+            }
+        }
+
+        stage('Verify Deployment') {
+            steps {
+                sh 'docker ps'
+                sh 'echo "Website deployment completed!"'
             }
         }
     }
